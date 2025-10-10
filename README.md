@@ -1,69 +1,52 @@
-# Pizzería Mamma Mía — Hito 6 🍕
+# Hito 7 🍕
 
-**Aplicación de pizzería desarrollada con React** que implementa Context API para la gestión global del estado, navegación SPA con React Router y consumo de APIs REST.
+- 🧭 Hito 7 - Ruteo separado: `src/Routes/AppRoutes.jsx` y guards en `src/Routes/Guards.jsx`.
+- 👤 Context de usuario: `src/store/UserContext.jsx` con `userLog` iniciando en `null` y pasando a objeto en login.
+- 📝 Context de formulario login: `src/store/FormDataContext.jsx` mantiene `email/password` y “promociona” datos
+  al `UserContext` en el submit.
+- 🔐 Navbar con estado real de sesión: deja de usar `token = true` hardcodeado y se conecta a `UserContext`.
+- 🔒 Perfil protegido: `Profile` movido a `src/pages/Profile.jsx` y accesible sólo con sesión.
+- 🗂️ Estructura más modular: rutas fuera de `App.jsx`; `NotFound` en `src/pages/NotFound.jsx`.
 
-## 🚀 Instalación y Uso
+## Stack 🧰
 
-### Prerrequisitos
-- Node.js 16+
-- npm o yarn
+- React + Vite
+- React Router v6
+- Context API (API, Carrito, FormData, Usuario)
+- TailwindCSS
 
-### Comandos
-```bash
-# Instalar dependencias
-npm install
+## Instalación ⚙️
 
-# Ejecutar en desarrollo
-npm run dev
+- `npm install`
+- Desarrollo: `npm run dev`
+- Build: `npm run build`
+- Preview: `npm run preview`
 
-# Build de producción
-npm run build
-```
+## Estructura Clave 🧱
 
-### API Backend
-Este proyecto consume una API REST que debe ejecutarse en `http://localhost:3000`:
-- `GET /api/pizzas` - Lista completa de pizzas
-- `GET /api/pizzas/:id` - Detalle de pizza específica
+- `src/App.jsx`: monta providers y router.
+- `src/Routes/AppRoutes.jsx`: define rutas.
+- `src/Routes/Guards.jsx`: `ProtectedRoute` y `PublicOnlyRoute`.
+- `src/store/UserContext.jsx`: `{ userLog, setUserLog }`.
+- `src/store/FormDataContext.jsx`: `{ formData, setFormData }`.
+- `src/pages/Login.jsx`: valida y en submit hace `setUserLog({ email })` sin recargar ni persistir.
+- `src/pages/Profile.jsx`: obtiene datos del usuario random y permite logout con `setUserLog(null)`.
+- `src/componentes/Navbar.jsx`: UI condicional en base a `userLog`.
 
-## ✨ Características Principales
+## Flujo de Autenticación (sin storage) 🔄
 
-### 🎯 Context API (Hito 6)
-- **CartContext:** Gestión global del carrito de compras
-- **ApiContext:** Manejo centralizado de datos desde API
-- **Estado compartido:** Sin prop drilling entre componentes
+- Estado inicial: `userLog = null`.
+- Login:
+  - El usuario completa `email/password` (en `FormContext`).
+  - En `handleSubmit` de `Login.jsx`, si no hay errores:
+    - `setUserLog({ email: formData.email })` → sesión “true” (objeto).
+    - (Opcional) limpiar `formData`.
+    - Redirige a `/profile`.
+- Logout:
+  - En Navbar o Profile: `setUserLog(null)`.
+  - Las rutas protegidas vuelven a bloquear acceso.
 
-### 🗂️ Navegación SPA
-- **React Router:** Sistema completo de rutas
-- Páginas: Home, Login, Register, Pizza, Cart, Profile, 404
+## Rutas 🗺️
 
-### 🛒 Carrito de Compras
-- Agregar/quitar pizzas
-- Incrementar/decrementar cantidades
-- Cálculo automático del total
-
-## 🛠️ Tecnologías
-
-- **React** 19.1.1
-- **React Router DOM** 6.30.1
-- **Context API**
-- **Tailwind CSS** 4.1.11
-- **Vite** 7.1.2
-
-## 📁 Estructura
-
-```
-src/
-├── componentes/     # Componentes reutilizables
-├── pages/          # Páginas principales
-├── store/          # Context providers
-└── utils/          # Utilidades
-```
-
-## 🎨 Funcionalidades
-
-- **Home:** Catálogo de pizzas con carrito
-- **Pizza:** Vista detallada individual  
-- **Cart:** Gestión completa del carrito
-- **Login/Register:** Autenticación
-- **Profile:** Información del usuario
-- **404:** Página de error personalizada
+- Públicas: `/`, `/login`, `/register`, `/pizza/:id`, `/cart`.
+- Protegida: `/profile` (via `ProtectedRoute`).

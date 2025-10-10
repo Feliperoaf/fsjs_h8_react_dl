@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { useContext } from "react";
+import { UserTokenContext } from "../store/UserContext";
 
 const Profile = () => {
   const [user, setUser] = useState(null);
+  const { setUserLog } = useContext(UserTokenContext)
 
   useEffect(() => {
     const callApi = async () => {
@@ -47,7 +50,7 @@ const Profile = () => {
         <p>Ciudad: {user.location.city}</p>
       </div>
 
-      <button className="mt-6 bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg">
+      <button className="mt-6 bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg cursor-pointer" onClick={() => setUserLog(null}>
         Cerrar sesión
       </button>
     </div>

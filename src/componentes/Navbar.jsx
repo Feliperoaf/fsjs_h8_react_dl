@@ -1,13 +1,17 @@
 import { formatCLP } from "../utils/formatCLP";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { CartContext } from "../store/CartContext";
 import { useContext } from "react";
+import { UserTokenContext } from "../store/UserContext";
 
 const Navbar = () => {
-  const {total} = useContext(CartContext)
-  const token = true;
+  const { total } = useContext(CartContext);
+  const { userLog, setUserLog } = useContext(UserTokenContext);
 
   const navButton = "border rounded-xl m-2 px-3 py-1";
+  const navButtonActive = "rounded-xl m-2 px-3 py-1 bg-white text-black";
+  const validateRoot = ({ isActive }) =>
+    isActive ? navButtonActive : navButton;
 
   return (
     <div className="bg-black/88 flex items-center justify-between p-2  ">
@@ -15,24 +19,26 @@ const Navbar = () => {
         <Link to="/" className="flex items-center mr-3 ml-4 font-bold">
           Pizzería Mamma Mia!
         </Link>
-        <button className={navButton}>
-          <Link to="/">🍕Home</Link>
-        </button>
-        {token ? (
+        <NavLink className={validateRoot} to="/">
+          🍕Home
+        </NavLink>
+        {userLog ? (
           <>
-            <button className={navButton}>
-              <Link to="/profile">🔓Profile</Link>
+            <NavLink className={validateRoot} to="/profile">
+              🔓Profile
+            </NavLink>
+            <button className={navButton} onClick={() => setUserLog(null)}>
+              🔒Logout
             </button>
-            <button className={navButton}>🔒Logout</button>
           </>
         ) : (
           <>
-            <button className={navButton}>
-              <Link to="/login">🔐Login</Link>
-            </button>
-            <button className={navButton}>
-              <Link to="/register">🔐Register</Link>
-            </button>
+            <NavLink className={validateRoot} to="/login">
+              🔐Login
+            </NavLink>
+            <NavLink className={validateRoot} to="/register">
+              🔐Register
+            </NavLink>
           </>
         )}
       </div>
