@@ -1,13 +1,10 @@
-import { useContext } from "react"
-import { Navigate } from "react-router-dom"
-import { UserTokenContext } from "../store/UserContext"
+import { Navigate } from "react-router-dom";
 
 export const ProtectedRoute = ({ children }) => {
-  const { userLog } = useContext(UserTokenContext);
-  return userLog ? children : <Navigate to="/login" replace />;
+  const token = localStorage.getItem("token");
+  return token ? children : <Navigate to="/login" replace />;
 };
 
 export const PublicOnlyRoute = ({ children }) => {
-  const { userLog } = useContext(UserTokenContext);
-  return userLog ? <Navigate to="/profile" replace /> : children;
-};
+  const token = localStorage.getItem("token");
+  return token ? <Navigate to="/profile" replace /> : children;}

@@ -1,15 +1,18 @@
 import { formatCLP } from "../utils/formatCLP";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { CartContext } from "../store/CartContext";
 import { useContext } from "react";
 import { UserTokenContext } from "../store/UserContext";
+import { Navigate } from "react-router-dom";
 
 const Navbar = () => {
   const { total } = useContext(CartContext);
-  const { userLog, setUserLog } = useContext(UserTokenContext);
+  const { logout, loggeado } = useContext(UserTokenContext);
+  const navigate = useNavigate()
 
-  const navButton = "border rounded-xl m-2 px-3 py-1";
-  const navButtonActive = "rounded-xl m-2 px-3 py-1 bg-white text-black";
+  const navButton = "border rounded-xl m-2 px-3 py-1 cursor-pointer";
+  const navButtonActive =
+    "rounded-xl m-2 px-3 py-1 bg-white text-black cursor-pointer";
   const validateRoot = ({ isActive }) =>
     isActive ? navButtonActive : navButton;
 
@@ -22,12 +25,18 @@ const Navbar = () => {
         <NavLink className={validateRoot} to="/">
           🍕Home
         </NavLink>
-        {userLog ? (
+        {loggeado ? (
           <>
             <NavLink className={validateRoot} to="/profile">
               🔓Profile
             </NavLink>
-            <button className={navButton} onClick={() => setUserLog(null)}>
+            <button
+              className={navButton}
+              onClick={() => {
+                logout();
+                navigate("/", { replace: true });
+              }}
+            >
               🔒Logout
             </button>
           </>

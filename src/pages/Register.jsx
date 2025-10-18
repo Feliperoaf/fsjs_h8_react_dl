@@ -1,21 +1,18 @@
 import FormInput from "../componentes/FormInput"
-import { useState } from "react"
+import { useState, useContext } from "react"
+import { UserTokenContext } from "../store/UserContext";
+import { useNavigate } from "react-router-dom";
 
 const Register = () => {
-    const [formData, setFormData] = useState({
-    email:"",
-    password:"",
-    confirm:"",
-  });
+    const {credentials, setCredentials, register} = useContext(UserTokenContext)
+    const [errors, setErrors] = useState({})
+    const [success, setSuccess] = useState(false)
+    const navigate = useNavigate()
 
 const handleChange = (e) => {
   const { name, value } = e.target;
-  setFormData(prev => ({ ...prev, [name]: value }));
+  setCredentials(prev => ({ ...prev, [name]: value }));
 }
-
-const [errors, setErrors] = useState({})
-const [success, setSuccess] = useState(false)
-
 function validation(name, value) {
   let error = ``
 
@@ -35,27 +32,25 @@ function validation(name, value) {
 
     if (name === `confirm`) {
       if (!value.trim()) error = "Confirma tu contraseña";
-      else if (value !== formData.password) error = "Las contraseñas no coinciden";
+      else if (value !== credentials.password) error = "Las contraseñas no coinciden";
     }
 
   return error
 }
-
   const handleBlur = (e) => {
 		const { name, value } = e.target;
 
 		const error = validation(name, value);
 		setErrors(prev => ({ ...prev, [name]: error }))
-	};
-  
+};
 
- const handleSubmit = (e) => {
+ const handleSubmit = async (e) => {
   e.preventDefault();
 
   const nextErrors = {
-    email: validation("email", formData.email),
-    password: validation("password", formData.password),
-    confirm: validation("confirm", formData.confirm),
+    email: validation("email", credentials.email),
+    password: validation("password", credentials.password),
+    confirm: validation("confirm", credentials.confirm),
   };
 
   setErrors(nextErrors);
@@ -66,6 +61,8 @@ function validation(name, value) {
     return
   }
   setSuccess(true)
+  await register(credentials.email, credentials.password)
+  navigate("/profile", { replace: true });
 };
 
   const hasErrors = Object.values(errors).some(Boolean);
@@ -82,7 +79,7 @@ function validation(name, value) {
 					type={'email'}
 					name={'email'}
 					label={'Email'}
-          value={formData.email}
+          value={credentials.email}
 					placeholder={'tuemail@ejemplo.com'}
           icon={'fas fa-at'}
           onChange={handleChange}
@@ -94,7 +91,7 @@ function validation(name, value) {
             type={'password'}
             name={'password'}
             label={'Contraseña'}
-            value={formData.password}          
+            value={credentials.password}          
             placeholder={'•••••••••••'}
             icon={'fas fa-lock'}
             onChange={handleChange}
@@ -105,7 +102,7 @@ function validation(name, value) {
             type={'password'}
             name={'confirm'}
             label={'Confirmar contraseña'}
-            value={formData.confirm}  
+            value={credentials.confirm}  
             placeholder={'•••••••••••'}
             icon={'fas fa-repeat'}
             onChange={handleChange}

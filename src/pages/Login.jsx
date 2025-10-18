@@ -1,23 +1,18 @@
 import FormInput from "../componentes/FormInput";
 import { useState, useContext } from "react";
-import { FormContext } from "../store/FormDataContext";
 import { UserTokenContext } from "../store/UserContext";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
-  const { formData, setFormData } = useContext(FormContext);
-  const { setUserLog } = useContext(UserTokenContext);
-
+  const { credentials, setCredentials, login } = useContext(UserTokenContext);
+  const [errors, setErrors] = useState({});
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setCredentials((prev) => ({ ...prev, [name]: value }));
   };
-
-  const [errors, setErrors] = useState({});
-  const [success, setSuccess] = useState(false);
-
   function validation(name, value) {
     let error = ``;
 
@@ -38,7 +33,6 @@ const Login = () => {
 
     return error;
   }
-
   const handleBlur = (e) => {
     const { name, value } = e.target;
 
@@ -46,12 +40,12 @@ const Login = () => {
     setErrors((prev) => ({ ...prev, [name]: error }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const nextErrors = {
-      email: validation("email", formData.email),
-      password: validation("password", formData.password),
+      email: validation("email", credentials.email),
+      password: validation("password", credentials.password),
     };
 
     setErrors(nextErrors);
@@ -62,7 +56,7 @@ const Login = () => {
       return;
     }
     setSuccess(true);
-    setUserLog(formData);
+    await login(credentials.email, credentials.password)
     navigate("/profile", { replace: true });
   };
 
@@ -76,7 +70,7 @@ const Login = () => {
           type={"email"}
           name={"email"}
           label={"Email"}
-          value={formData.email}
+          value={credentials.email}
           icon={"fas fa-at"}
           onChange={handleChange}
           onBlur={handleBlur}
@@ -87,7 +81,7 @@ const Login = () => {
             type={"password"}
             name={"password"}
             label={"Contraseña"}
-            value={formData.password}
+            value={credentials.password}
             icon={"fas fa-lock"}
             onChange={handleChange}
             onBlur={handleBlur}

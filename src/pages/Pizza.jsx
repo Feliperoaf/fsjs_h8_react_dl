@@ -2,8 +2,11 @@ import { useContext } from "react";
 import { useParams } from "react-router-dom";
 import { PizzaApiContext } from "../store/ApiContext";
 import { formatCLP } from "../utils/formatCLP";
+import { CartContext } from "../store/CartContext";
+
 
 const Pizza = () => {
+  const { addToCart } = useContext(CartContext)
   const { id } = useParams();
   const { data } = useContext(PizzaApiContext);
   const pizza = data?.find((p) => p.id === id);
@@ -39,6 +42,7 @@ const Pizza = () => {
         <button
           className="w-full bg-black/88 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors
           mt-5"
+          onClick={() => addToCart(pizza)}
         >
           🛒 Agregar al carrito
         </button>
